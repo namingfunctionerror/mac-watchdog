@@ -72,8 +72,12 @@ struct ProcessView: View {
         Text("100% is one CPU core.").font(.callout).foregroundStyle(.secondary)
         Spacer()
         Button("Open Activity Monitor") {
-          NSWorkspace.shared.open(
-            URL(fileURLWithPath: "/System/Applications/Utilities/Activity Monitor.app"))
+          // The CPU tab, for this start only: its own settings stay as they are.
+          let configuration = NSWorkspace.OpenConfiguration()
+          configuration.arguments = ["-SelectedTab", "0"]
+          NSWorkspace.shared.openApplication(
+            at: URL(fileURLWithPath: "/System/Applications/Utilities/Activity Monitor.app"),
+            configuration: configuration)
         }
         .keyboardShortcut(.defaultAction)
       }
@@ -103,6 +107,11 @@ final class ProcessWindow {
     processes.measure()
     window.makeKeyAndOrderFront(nil)
     NSApp.activate(ignoringOtherApps: true)
+  }
+
+  func hide() {
+    isVisible = false
+    window.orderOut(nil)
   }
 
   // The app has no menu bar, but Command-W and Command-Q need a menu to work.

@@ -1,6 +1,6 @@
 # The busiest processes right now.
-# Input: which=1 state of the checks, which=2 and which=3 output of ps, `wait` seconds apart.
-# Variables: now, wake, max_gap, percent, wait.
+# Input: which=1 state of the checks, which=2 and which=3 output of ps, `elapsed` seconds apart.
+# Variables: now, wake, max_gap, percent, elapsed.
 # Prints: name, PID, load in percent, busy for, running for.
 BEGIN {
   OFS = "\t"
@@ -10,9 +10,9 @@ BEGIN {
 which == 1 {
   split($0, s, "\t")
   if (FNR == 1) since = now - s[2]
-  else busy[s[1]] = s[4]
-  # The time after the last check counts only if that check is recent and the Mac did not sleep.
-  if (FNR == 1 && (since < 0 || since > max_gap || wake > s[2])) since = 0
+  else if (since <= max_gap) busy[s[1]] = s[4] # older ones say nothing about now
+  # Time asleep since the last check does not count as busy.
+  if (FNR == 1 && (since < 0 || wake > s[2])) since = 0
   next
 }
 
@@ -26,7 +26,7 @@ which == 2 {
 }
 
 key in cpu {
-  load = 100 * (used - cpu[key]) / wait
+  load = 100 * (used - cpu[key]) / elapsed
   if (load < 1) next
   long = (busy[key] > 0 && load >= percent) ? duration(busy[key] + since) : "-"
   age = now - epoch($6, month[$3], $4, $5)

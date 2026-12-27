@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+# When the process list was read: the second time $FAKE/took seconds after the first.
+case $3 in
+*/before) echo 100.0 ;;
+*) echo "$((100 + $(cat "$FAKE/took" 2>/dev/null || echo 2))).0" ;;
+esac

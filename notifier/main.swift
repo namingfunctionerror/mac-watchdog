@@ -16,6 +16,8 @@ final class Delegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterD
   private let arguments = CommandLine.arguments
   private var sends: Bool { arguments.count == 4 }
   private var clicked = false
+  private var guessed = false
+  private let started = Date()
   private lazy var window = ProcessWindow()
 
   func applicationDidFinishLaunching(_: Notification) {
@@ -25,7 +27,10 @@ final class Delegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterD
     } else {
       // macOS reports the click right after the start. No click: the user opened the app.
       DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
-        if !self.clicked { self.window.show() }
+        if !self.clicked {
+          self.guessed = true
+          self.window.show()
+        }
       }
     }
   }
@@ -71,10 +76,13 @@ final class Delegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterD
   ) {
     let click = response.notification.request.content.userInfo["click"] as? String
     DispatchQueue.main.async {
+      let wasClicked = self.clicked || Date().timeIntervalSince(self.started) > 10
       self.clicked = true
       if click == "disk" {
         NSWorkspace.shared.open(
           URL(string: "x-apple.systempreferences:com.apple.settings.Storage")!)
+        // On a slow Mac the click may come after the window was opened by mistake.
+        if self.guessed && !wasClicked { self.window.hide() }
         if !self.sends && !self.window.isVisible {
           DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
             if !self.window.isVisible { finish(nil) }

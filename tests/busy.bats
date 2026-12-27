@@ -69,6 +69,25 @@ busy() {
   [ "$(printf '%s' "$output" | cut -f4)" = "30 minutes" ]
 }
 
+@test "a duration from long ago is not shown" {
+  echo $((1798372800 - 2100)) >"$FAKE/now"
+  proc 42 1000 /usr/sbin/BTLEServer
+  check
+  burn 3 95
+  after 86400
+  later 42 $((burned + 2)) /usr/sbin/BTLEServer
+  run -0 busy
+  [ "$(printf '%s' "$output" | cut -f4)" = - ]
+}
+
+@test "the load is based on the time that really passed" {
+  echo 4 >"$FAKE/took"
+  proc 42 100 /bin/slow
+  later 42 102 /bin/slow
+  run -0 busy
+  [ "$(printf '%s' "$output" | cut -f3)" = 50 ]
+}
+
 @test "the table has at most 10 processes" {
   for pid in 1 2 3 4 5 6 7 8 9 10 11 12; do
     add_proc "$pid" 10 "/bin/p$pid"

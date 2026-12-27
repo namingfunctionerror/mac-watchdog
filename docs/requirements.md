@@ -18,7 +18,7 @@ A small watchdog for a Mac. It notices a process that hangs and burns a CPU core
 - 2.3 If a notification could not be shown, the next check tries again.
 - 2.4 A click on a notification about a process opens a window with a table of the up to 10 processes that use the most CPU at that moment: name, PID, load, how long it has been busy, how long it has been running. The load is measured anew.
 - 2.5 "Busy for" is known only for processes at or above the threshold; the others get a dash.
-- 2.6 The window has one button, which opens Activity Monitor. It opens only after a click or when the user starts the app.
+- 2.6 The window has one button, which opens Activity Monitor on the CPU tab. If Activity Monitor is already open, it keeps its tab. It opens only after a click or when the user starts the app.
 - 2.7 A click on a notification about the disk opens the storage settings of macOS.
 
 ## 3. Settings
