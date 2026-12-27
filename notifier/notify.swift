@@ -29,8 +29,9 @@ final class Delegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterD
         DispatchQueue.main.asyncAfter(deadline: .now() + 1) { finish(error?.localizedDescription) }
       }
     }
-    // Long enough to answer the first question about permission.
-    DispatchQueue.main.asyncAfter(deadline: .now() + 60) { finish("no answer from macOS") }
+    // The first question about permission disappears with the app and then counts as "no",
+    // so leave the user enough time to answer it.
+    DispatchQueue.main.asyncAfter(deadline: .now() + 300) { finish("no answer from macOS") }
   }
 
   func userNotificationCenter(

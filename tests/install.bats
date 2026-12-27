@@ -91,3 +91,18 @@ install() {
   echo "$output" | grep -q 'busiest x 5%'
   echo "$output" | grep -q 'Logs: '
 }
+
+@test "the app is registered with macOS before the first notification and unregistered at the end" {
+  install
+  grep -qF -- "-f $MW_APP" "$FAKE/lsregister"
+  [ "$(cat "$FAKE/shown-before-register")" -eq 0 ]
+  sh "$ROOT/scripts/uninstall.sh"
+  grep -qF -- "-u $MW_APP" "$FAKE/lsregister"
+}
+
+@test "status says when there were no notifications or errors" {
+  install
+  mkdir -p "$MW_LOGS"
+  echo '2026-01-01T00:00:00+0000 check: 600 s, busiest x 5%' >"$LOG"
+  sh "$ROOT/scripts/status.sh" | grep -qx 'none'
+}

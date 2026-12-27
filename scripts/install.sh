@@ -26,6 +26,7 @@ fi
 rm -rf "${MW_HOME:?}/bin" "$MW_APP"
 mv "$new/bin" "$MW_HOME/bin"
 mv "$new/app" "$MW_APP"
+"$MW_LSREGISTER" -f "$MW_APP"
 mv "$new/agent.plist" "$MW_PLIST"
 for file in settings.env ignore.txt; do
   [ -e "$MW_HOME/$file" ] || cp "$here/../config/$file" "$MW_HOME/$file"

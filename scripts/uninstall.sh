@@ -10,6 +10,7 @@ main() {
   if launchctl print "$domain/$MW_LABEL" >/dev/null 2>&1; then
     launchctl bootout "$domain/$MW_LABEL"
   fi
+  "$MW_LSREGISTER" -u "$MW_APP" >/dev/null 2>&1 || true
   rm -f "$MW_PLIST"
   rm -rf "$MW_HOME" "$MW_LOGS"
   echo "Removed."

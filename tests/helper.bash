@@ -12,6 +12,7 @@ setup_mac() {
   # shellcheck source=scripts/paths.sh
   . "$ROOT/scripts/paths.sh"
   export LOG="$MW_LOGS/watchdog.log"
+  export MW_LSREGISTER="$ROOT/tests/fake-mac/lsregister"
 }
 
 # An installed copy with a notifier that writes to $FAKE/shown.
