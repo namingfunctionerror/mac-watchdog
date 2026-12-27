@@ -1,0 +1,3 @@
+#!/bin/sh
+[ ! -e "$FAKE/ps-fails" ] || exit 1
+cat "$FAKE/ps"
