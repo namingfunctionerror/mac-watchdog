@@ -1,3 +1,7 @@
 #!/bin/sh
 set -eu
+if [ "$2" = hw.logicalcpu ]; then
+	cat "$FAKE/cores" 2>/dev/null || echo 1
+	exit
+fi
 echo "{ sec = $(cat "$FAKE/wake"), usec = 0 } Thu Jan  1 00:00:00 1970"

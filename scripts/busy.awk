@@ -1,7 +1,7 @@
 # The busiest processes right now.
 # Input: which=1 state of the checks, which=2 and which=3 output of ps, `elapsed` seconds apart.
-# Variables: now, wake, max_gap, percent, elapsed.
-# Prints: name, PID, load in percent, busy for, running for.
+# Variables: now, wake, max_gap, percent (of one core), elapsed, cores.
+# Prints: name, PID, load in percent of the whole Mac, busy for, running for.
 BEGIN {
   OFS = "\t"
   for (i = split("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec", names, " "); i > 0; i--) month[names[i]] = i
@@ -30,7 +30,8 @@ key in cpu {
   if (load < 1) next
   long = (busy[key] > 0 && load >= percent) ? duration(busy[key] + since) : "-"
   age = now - epoch($6, month[$3], $4, $5)
-  print name, $1, sprintf("%.0f", load), long, duration(age > 0 ? age : 0)
+  share = load / cores
+  print name, $1, sprintf("%.1f", share > 100 ? 100 : share), long, duration(age > 0 ? age : 0)
 }
 
 # Seconds since 1970 for a date in UTC.

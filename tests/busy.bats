@@ -32,7 +32,7 @@ busy() {
   later 42 102 "/usr/sbin/My Server"
   later 43 100 /bin/idle
   run -0 busy
-  [ "$output" = "$(printf 'My Server\t42\t100\t-\t88 days\nquiet\t7\t50\t-\t88 days')" ]
+  [ "$output" = "$(printf 'My Server\t42\t100.0\t-\t88 days\nquiet\t7\t50.0\t-\t88 days')" ]
   [ "$(cat "$FAKE/sleep")" = 2 ]
 }
 
@@ -54,7 +54,7 @@ busy() {
   burn 3 95
   later 42 $((burned + 1)) /usr/sbin/BTLEServer
   run -0 busy
-  [ "$(printf '%s' "$output" | cut -f3,4)" = "$(printf '50\t-')" ]
+  [ "$(printf '%s' "$output" | cut -f3,4)" = "$(printf '50.0\t-')" ]
 }
 
 @test "time asleep does not count as busy" {
@@ -85,7 +85,28 @@ busy() {
   proc 42 100 /bin/slow
   later 42 102 /bin/slow
   run -0 busy
-  [ "$(printf '%s' "$output" | cut -f3)" = 50 ]
+  [ "$(printf '%s' "$output" | cut -f3)" = 50.0 ]
+}
+
+@test "the load is a share of the whole Mac, so that all together are at most 100%" {
+  echo 8 >"$FAKE/cores"
+  add_proc 42 100 /bin/four-cores
+  add_proc 43 100 /bin/one-core
+  later 42 108 /bin/four-cores
+  later 43 102 /bin/one-core
+  run -0 busy
+  [ "$(printf '%s' "$output" | cut -f3)" = "$(printf '50.0\n12.5')" ]
+}
+
+@test "the threshold for busy is still counted in one core" {
+  echo 8 >"$FAKE/cores"
+  echo $((1798372800 - 2100)) >"$FAKE/now"
+  proc 42 1000 /usr/sbin/BTLEServer
+  check
+  burn 3 95
+  later 42 $((burned + 2)) /usr/sbin/BTLEServer
+  run -0 busy
+  [ "$(printf '%s' "$output" | cut -f3,4)" = "$(printf '12.5\t30 minutes')" ]
 }
 
 @test "the table has at most 10 processes" {
