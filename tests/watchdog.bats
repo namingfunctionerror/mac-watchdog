@@ -118,6 +118,50 @@ setup() {
   [ "$(shown)" -eq 0 ]
 }
 
+@test "a name that is not ASCII is shown correctly and can be ignored" {
+  NAME=/Applications/Приложение burn 3 100
+  grep -q '^Приложение is using' "$FAKE/shown"
+  : >"$FAKE/shown"
+  echo Приложение >>"$MW_HOME/ignore.txt"
+  NAME=/Applications/Приложение burn 30 100
+  [ "$(shown)" -eq 0 ]
+}
+
+@test "a very long name can be ignored" {
+  long=$(printf 'x%.0s' $(seq 70))
+  echo "$long" >>"$MW_HOME/ignore.txt"
+  NAME="/bin/$long" burn 3 100
+  [ "$(shown)" -eq 0 ]
+}
+
+@test "the default ignore list has kernel_task" {
+  grep -qx kernel_task "$ROOT/config/ignore.txt"
+}
+
+@test "a new time zone keeps the history" {
+  burn 2 100
+  echo 21 >"$FAKE/hour"
+  burn 1 100
+  [ "$(shown)" -eq 1 ]
+}
+
+@test "a clock that went back does not silence a process" {
+  burn 3 100
+  after -86400
+  check
+  burn 1 100
+  [ "$(shown)" -eq 2 ]
+}
+
+@test "a disk notification that failed is tried again" {
+  echo 14000000 >"$FAKE/free_kb"
+  touch "$FAKE/notify-fails"
+  check
+  rm "$FAKE/notify-fails"
+  check
+  [ "$(shown)" -eq 1 ]
+}
+
 @test "names with spaces and special characters stay text" {
   # shellcheck disable=SC2016 # must not be expanded
   NAME='/Applications/A.app/My App $(touch pwned) "x"' burn 3 100

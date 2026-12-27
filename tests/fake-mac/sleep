@@ -1,0 +1,4 @@
+#!/bin/sh
+# Tests do not wait.
+set -eu
+echo "$*" >>"$FAKE/sleep"

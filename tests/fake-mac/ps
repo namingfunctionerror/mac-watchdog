@@ -1,3 +1,10 @@
 #!/bin/sh
+# Like the real one: garbles names outside a UTF-8 locale, prints local start times.
+set -eu
 [ ! -e "$FAKE/ps-fails" ] || exit 1
-cat "$FAKE/ps"
+hour=18
+[ "${TZ:-}" = UTC ] || [ ! -e "$FAKE/hour" ] || hour=$(cat "$FAKE/hour")
+case ${LC_ALL:-${LC_CTYPE:-}} in
+*UTF-8) sed "s/ 18:01/ $hour:01/" "$FAKE/ps" ;;
+*) sed "s/ 18:01/ $hour:01/" "$FAKE/ps" | LC_ALL=C vis ;;
+esac

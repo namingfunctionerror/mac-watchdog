@@ -1,4 +1,5 @@
 #!/bin/sh
+set -eu
 # Fake clock: seconds since 1970 come from $FAKE/now.
 case ${1:-} in
 +%s) cat "$FAKE/now" ;;

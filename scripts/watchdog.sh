@@ -1,7 +1,9 @@
 #!/bin/sh
 # One check of the Mac: see docs/requirements.md.
 set -eu
-export LC_ALL=C
+# UTF-8, or ps garbles names that are not ASCII. Dates and numbers stay as in C.
+unset LC_ALL
+export LANG=C LC_TIME=C LC_NUMERIC=C LC_CTYPE=en_US.UTF-8
 
 here=$(dirname "$0")
 # shellcheck source=scripts/paths.sh
@@ -71,7 +73,8 @@ prune_logs() {
 }
 
 check_processes() {
-  if ! ps -Axo pid=,lstart=,time=,comm= >"$tmp/ps" || [ ! -s "$tmp/ps" ]; then
+  # In UTC, because the start time identifies a process also after a journey.
+  if ! TZ=UTC ps -Axo pid=,lstart=,time=,comm= >"$tmp/ps" || [ ! -s "$tmp/ps" ]; then
     log "error: could not read the process list"
     return 0
   fi

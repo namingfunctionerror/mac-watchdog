@@ -14,10 +14,10 @@ else
 fi
 log="$MW_LOGS/watchdog.log"
 if [ -e "$log" ]; then
-  echo "Last check: $(cat "$log.1" "$log" 2>/dev/null | grep ' check: ' | tail -1)"
+  printf 'Last check: %s\n' "$(cat "$log.1" "$log" 2>/dev/null | grep ' check: ' | tail -1)"
   echo "Notifications and errors:"
   events=$(cat "$log.1" "$log" 2>/dev/null | grep -E ' (notified|error): ' | tail -5)
-  echo "${events:-none}"
+  printf '%s\n' "${events:-none}"
   echo "Logs: $(du -sh "$MW_LOGS" | cut -f1) in $MW_LOGS"
 fi
 exit "$code"

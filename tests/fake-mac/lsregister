@@ -1,3 +1,4 @@
 #!/bin/sh
+set -eu
 echo "$*" >>"$FAKE/lsregister"
 [ "$1" != -f ] || wc -l <"$FAKE/shown" >"$FAKE/shown-before-register"

@@ -40,8 +40,8 @@ which == 3 {
   sub(/^ *([^ ]+ +)([^ ]+ +)([^ ]+ +)([^ ]+ +)([^ ]+ +)([^ ]+ +)([^ ]+ +)/, "", name)
   sub(/^.*\//, "", name)
   gsub(/[[:cntrl:]]/, "", name)
-  name = substr(name, 1, 60)
   if (name in ignored) next
+  name = substr(name, 1, 60)
 
   s = streak[key] + 0
   b = busy[key] + 0
@@ -55,7 +55,7 @@ which == 3 {
     if (load + 0.000001 >= percent) {
       s++
       b += elapsed
-      if (s >= checks && (r == 0 || now - r >= repeat)) {
+      if (s >= checks && (r == 0 || r > now || now - r >= repeat)) {
         r = now
         printf "%s\t%s is using a lot of CPU\t%.0f%% of a core for %s (PID %s)\n", key, name, load, duration(b), f[1] > alerts
       }

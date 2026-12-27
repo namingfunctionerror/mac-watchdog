@@ -21,7 +21,8 @@ cp "$here/../config/agent.plist" "$new/agent.plist"
 plutil -replace ProgramArguments.1 -string "$MW_HOME/bin/watchdog.sh" "$new/agent.plist"
 
 if launchctl print "$domain/$MW_LABEL" >/dev/null 2>&1; then
-  launchctl bootout "$domain/$MW_LABEL"
+  # Its exit code says little; whether the new agent starts is checked below.
+  launchctl bootout "$domain/$MW_LABEL" || true
 fi
 rm -rf "${MW_HOME:?}/bin" "$MW_APP"
 mv "$new/bin" "$MW_HOME/bin"

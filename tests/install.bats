@@ -106,3 +106,22 @@ install() {
   echo '2026-01-01T00:00:00+0000 check: 600 s, busiest x 5%' >"$LOG"
   sh "$ROOT/scripts/status.sh" | grep -qx 'none'
 }
+
+@test "status prints process names as plain text" {
+  install
+  mkdir -p "$MW_LOGS"
+  printf '%s\n' '2026-01-01T00:00:00+0000 check: 600 s, busiest x\033[31mRED\c 5%' >"$LOG"
+  sh "$ROOT/scripts/status.sh" | grep -qF 'x\033[31mRED\c 5%'
+}
+
+@test "an update survives trouble with stopping and starting the agent" {
+  install
+  touch "$FAKE/bootout-fails" "$FAKE/bootstrap-busy"
+  install
+  [ -e "$FAKE/loaded" ]
+}
+
+@test "the app has its own name and icon" {
+  [ "$(plutil -extract CFBundleName raw "$ROOT/notifier/Info.plist")" = "Mac Watchdog" ]
+  [ -s "$ROOT/notifier/$(plutil -extract CFBundleIconFile raw "$ROOT/notifier/Info.plist").icns" ]
+}
