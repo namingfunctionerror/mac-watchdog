@@ -1,0 +1,6 @@
+#!/bin/sh
+# Fake clock: seconds since 1970 come from $FAKE/now.
+case ${1:-} in
++%s) cat "$FAKE/now" ;;
+*) echo 2026-01-01T00:00:00+0000 ;;
+esac
