@@ -1,0 +1,8 @@
+#!/bin/sh
+# "Joins" the builds: takes the last one.
+set -eu
+for last in "$@"; do :; done
+while [ "$1" != -output ]; do
+	from=$1; shift
+done
+cp "$from" "$last"

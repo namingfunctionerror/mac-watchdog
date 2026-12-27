@@ -45,14 +45,12 @@ final class Delegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterD
 }
 
 if CommandLine.arguments.dropFirst() == ["--check"] {
-  let check = Process()
-  check.executableURL = URL(fileURLWithPath: "/bin/sh")
-  check.arguments = [
-    Bundle.main.bundleURL.deletingLastPathComponent().appendingPathComponent("bin/watchdog.sh").path
-  ]
-  do { try check.run() } catch { finish(error.localizedDescription) }
-  check.waitUntilExit()
-  exit(check.terminationStatus)
+  let script = Bundle.main.bundleURL.deletingLastPathComponent()
+    .appendingPathComponent("bin/watchdog.sh").path
+  // Replaces this process, so that stopping the agent also stops the check.
+  var arguments: [UnsafeMutablePointer<CChar>?] = [strdup("/bin/sh"), strdup(script), nil]
+  execv("/bin/sh", &arguments)
+  finish("could not start the check: \(String(cString: strerror(errno)))")
 }
 
 let delegate = Delegate()

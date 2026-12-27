@@ -1,6 +1,6 @@
 # Requirements
 
-A small watchdog for one Mac. It notices a process that hangs and burns a CPU core, or a disk that fills up, and shows a notification. The reason: `BTLEServer` once used a whole core for weeks and nobody noticed.
+A small watchdog for a Mac. It notices a process that hangs and burns a CPU core, or a disk that fills up, and shows a notification. The reason: `BTLEServer` once used a whole core for weeks and nobody noticed.
 
 ## 1. Checks
 
@@ -36,6 +36,9 @@ A small watchdog for one Mac. It notices a process that hangs and burns a CPU co
 - 5.4 Notifications carry the name and icon of Mac Watchdog.
 - 5.5 Among the background items of macOS it is listed as Mac Watchdog, not as `sh`.
 
+- 5.6 A release has an archive that installs with one command and needs no compiler. It runs on Apple silicon and Intel from macOS 13.
+- 5.7 The archive is built and tested by the pipeline, from a tag that matches the version of the app.
+
 ## 6. Limits
 
 - 6.1 It never ends or changes a process.
@@ -43,9 +46,9 @@ A small watchdog for one Mac. It notices a process that hangs and burns a CPU co
 
 ## Out of scope
 
-A window or menu bar icon, history charts, other Macs, memory and swap warnings.
+A window or menu bar icon, history charts, watching other Macs, notarization by Apple, memory and swap warnings.
 
 ## Assumptions
 
-- macOS 27 on Apple silicon, one user. Xcode or its command line tools are there to build the notifier.
+- It is tested on macOS 27 with Apple silicon. Xcode or its command line tools are needed only to build it.
 - A long build or a transcription may cause a notification. The ignore list is the answer to that.

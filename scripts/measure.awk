@@ -86,5 +86,6 @@ function seconds(text, part, n, i, total, days) {
 }
 
 function duration(s) {
+  if (s < 90) return "1 minute"
   return (s < 7200) ? (int(s / 60 + 0.5) " minutes") : (int(s / 3600 + 0.5) " hours")
 }

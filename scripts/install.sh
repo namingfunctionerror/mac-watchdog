@@ -13,8 +13,14 @@ trap 'rm -rf "$new"' EXIT
 trap 'exit 1' HUP INT TERM
 
 # Everything that can fail comes first, so that the old version keeps running.
-echo "Building the notifier..."
-"$here/build-notifier.sh" "$new/app"
+if [ -d "$here/../app/Mac Watchdog.app" ]; then
+  # A release archive brings the app along (ADR 0004).
+  cp -R "$here/../app/Mac Watchdog.app" "$new/app"
+  xattr -dr com.apple.quarantine "$new/app" 2>/dev/null || true
+else
+  echo "Building the notifier..."
+  "$here/build-notifier.sh" "$new/app"
+fi
 mkdir "$new/bin"
 cp "$here/paths.sh" "$here/watchdog.sh" "$here/measure.awk" "$here/status.sh" "$here/uninstall.sh" "$new/bin/"
 cp "$here/../config/agent.plist" "$new/agent.plist"

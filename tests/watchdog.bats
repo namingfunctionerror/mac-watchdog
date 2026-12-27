@@ -20,6 +20,14 @@ setup() {
   grep -q 'BTLEServer' "$LOG"
 }
 
+@test "one minute is written in the singular" {
+  sed -i '' 's/^CPU_CHECKS=.*/CPU_CHECKS=1/' "$MW_HOME/settings.env"
+  after 60
+  proc 42 1060 /usr/sbin/BTLEServer
+  check
+  grep -q 'for 1 minute (' "$FAKE/shown"
+}
+
 @test "two busy checks are not enough" {
   burn 2 100
   [ "$(shown)" -eq 0 ]

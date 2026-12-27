@@ -8,7 +8,7 @@ main() {
   . "$(dirname "$0")/paths.sh"
   domain="gui/$(id -u)"
   if launchctl print "$domain/$MW_LABEL" >/dev/null 2>&1; then
-    launchctl bootout "$domain/$MW_LABEL"
+    launchctl bootout "$domain/$MW_LABEL" || true
   fi
   "$MW_LSREGISTER" -u "$MW_APP" >/dev/null 2>&1 || true
   rm -f "$MW_PLIST"

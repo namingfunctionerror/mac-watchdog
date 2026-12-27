@@ -90,6 +90,14 @@ install() {
   sh "$ROOT/scripts/uninstall.sh"
 }
 
+@test "uninstalling removes everything even if stopping the agent reports an error" {
+  install
+  touch "$FAKE/bootout-fails"
+  sh "$ROOT/scripts/uninstall.sh"
+  [ ! -e "$MW_HOME" ]
+  [ ! -e "$MW_PLIST" ]
+}
+
 @test "status shows the agent, the last check and the size of the logs" {
   run -1 sh "$ROOT/scripts/status.sh"
   echo "$output" | grep -q 'not loaded'
