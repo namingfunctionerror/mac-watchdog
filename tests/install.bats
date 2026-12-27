@@ -25,8 +25,18 @@ install() {
   plutil -lint "$MW_PLIST"
   [ "$(plutil -extract StartInterval raw "$MW_PLIST")" -eq 600 ]
   [ "$(plutil -extract RunAtLoad raw "$MW_PLIST")" = true ]
-  [ "$(plutil -extract ProgramArguments.1 raw "$MW_PLIST")" = "$MW_HOME/bin/watchdog.sh" ]
+  [ "$(plutil -extract ProgramArguments raw "$MW_PLIST")" -eq 2 ]
+  [ "$(plutil -extract ProgramArguments.0 raw "$MW_PLIST")" = "$MW_NOTIFY" ]
+  [ "$(plutil -extract ProgramArguments.1 raw "$MW_PLIST")" = --check ]
   run -1 grep -rF "$ROOT" "$MW_HOME" "$MW_PLIST"
+}
+
+@test "macOS lists the agent as Mac Watchdog, not as a shell" {
+  install
+  [ "$(basename "$MW_NOTIFY")" = "Mac Watchdog" ]
+  [ "$(plutil -extract CFBundleExecutable raw "$MW_APP/Contents/Info.plist")" = "Mac Watchdog" ]
+  [ "$(plutil -extract AssociatedBundleIdentifiers raw "$MW_PLIST")" = \
+    "$(plutil -extract CFBundleIdentifier raw "$MW_APP/Contents/Info.plist")" ]
 }
 
 @test "the installed copy can run a check" {

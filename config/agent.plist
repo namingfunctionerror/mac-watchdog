@@ -6,9 +6,10 @@
   <string>local.mac-watchdog</string>
   <key>ProgramArguments</key>
   <array>
-    <string>/bin/sh</string>
-    <string>SCRIPT</string>
+    <string>--check</string>
   </array>
+  <key>AssociatedBundleIdentifiers</key>
+  <string>local.mac-watchdog</string>
   <key>StartInterval</key>
   <integer>600</integer>
   <key>RunAtLoad</key>

@@ -7,7 +7,7 @@
   <key>CFBundleName</key>
   <string>Mac Watchdog</string>
   <key>CFBundleExecutable</key>
-  <string>notify</string>
+  <string>Mac Watchdog</string>
   <key>CFBundleIconFile</key>
   <string>AppIcon</string>
   <key>CFBundlePackageType</key>

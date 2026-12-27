@@ -18,7 +18,7 @@ echo "Building the notifier..."
 mkdir "$new/bin"
 cp "$here/paths.sh" "$here/watchdog.sh" "$here/measure.awk" "$here/status.sh" "$here/uninstall.sh" "$new/bin/"
 cp "$here/../config/agent.plist" "$new/agent.plist"
-plutil -replace ProgramArguments.1 -string "$MW_HOME/bin/watchdog.sh" "$new/agent.plist"
+plutil -insert ProgramArguments.0 -string "$MW_NOTIFY" "$new/agent.plist"
 
 if launchctl print "$domain/$MW_LABEL" >/dev/null 2>&1; then
   # Its exit code says little; whether the new agent starts is checked below.

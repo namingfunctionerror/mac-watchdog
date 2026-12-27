@@ -19,4 +19,4 @@ Own Swift app. It is signed with the Apple Development certificate if there is o
 
 ## Consequences
 
-Installation needs the Swift compiler. Without the certificate macOS may ask for the permission again after an update.
+The LaunchAgent starts this app, and the app runs the check, so that macOS lists Mac Watchdog and not `sh` among the background items. Installation needs the Swift compiler. Without the certificate macOS may ask for the permission again after an update.

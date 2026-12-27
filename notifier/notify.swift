@@ -1,4 +1,6 @@
-// Shows one notification: notify TITLE BODY
+// "Mac Watchdog" TITLE BODY: shows one notification.
+// "Mac Watchdog" --check: runs one check. The LaunchAgent starts this and not the shell,
+// so that macOS lists Mac Watchdog among the background items.
 // Exit code 0: handed to macOS. 1: not allowed, failed or no answer in time.
 import AppKit
 import UserNotifications
@@ -40,6 +42,17 @@ final class Delegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterD
   ) {
     show([.banner, .list, .sound])
   }
+}
+
+if CommandLine.arguments.dropFirst() == ["--check"] {
+  let check = Process()
+  check.executableURL = URL(fileURLWithPath: "/bin/sh")
+  check.arguments = [
+    Bundle.main.bundleURL.deletingLastPathComponent().appendingPathComponent("bin/watchdog.sh").path
+  ]
+  do { try check.run() } catch { finish(error.localizedDescription) }
+  check.waitUntilExit()
+  exit(check.terminationStatus)
 }
 
 let delegate = Delegate()

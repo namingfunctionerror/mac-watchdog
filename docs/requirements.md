@@ -34,6 +34,7 @@ A small watchdog for one Mac. It notices a process that hangs and burns a CPU co
 - 5.2 `make uninstall` removes everything, including settings and logs.
 - 5.3 `make status` shows whether the agent is loaded, the last check and the size of the logs.
 - 5.4 Notifications carry the name and icon of Mac Watchdog.
+- 5.5 Among the background items of macOS it is listed as Mac Watchdog, not as `sh`.
 
 ## 6. Limits
 
