@@ -17,6 +17,7 @@ setup() {
 @test "a process at 90% in three checks in a row is reported with name, load and duration" {
   burn 3 90
   [ "$(cat "$FAKE/shown")" = "BTLEServer is using a lot of CPU|90% of a core for 30 minutes (PID 42)" ]
+  [ "$(cat "$FAKE/click")" = processes ]
   grep -q 'BTLEServer' "$LOG"
 }
 
@@ -200,6 +201,7 @@ setup() {
   echo 14000000 >"$FAKE/free_kb"
   check
   [ "$(cat "$FAKE/shown")" = "The disk is almost full|14 GB free, the limit is 15 GB" ]
+  [ "$(cat "$FAKE/click")" = disk ]
   after 14399
   check
   [ "$(shown)" -eq 1 ]
@@ -272,6 +274,6 @@ setup() {
 }
 
 @test "nothing in the program can end a process or use the network" {
-  run -1 grep -nEw 'kill|killall|pkill|sudo|curl|nc|ssh' "$ROOT"/scripts/watchdog.sh "$ROOT"/scripts/measure.awk
-  run -1 grep -nE 'kill\(|terminate\(|URLSession' "$ROOT"/notifier/notify.swift
+  run -1 grep -nEw 'kill|killall|pkill|sudo|curl|nc|ssh' "$ROOT"/scripts/watchdog.sh "$ROOT"/scripts/busy.sh "$ROOT"/scripts/*.awk
+  run -1 grep -nE 'kill\(|terminate\(|URLSession' "$ROOT"/notifier/*.swift
 }

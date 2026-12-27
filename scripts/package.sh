@@ -15,10 +15,10 @@ mkdir -p "$tmp/$name/app" "$tmp/$name/scripts"
 MW_SIGN=- "$root/scripts/build-notifier.sh" "$tmp/$name/app/Mac Watchdog.app"
 cp "$root/LICENSE" "$root/README.md" "$tmp/$name/"
 cp -R "$root/config" "$tmp/$name/config"
-for script in install uninstall status watchdog paths; do
+for script in install uninstall status watchdog busy paths; do
   cp "$root/scripts/$script.sh" "$tmp/$name/scripts/"
 done
-cp "$root/scripts/measure.awk" "$tmp/$name/scripts/"
+cp "$root/scripts/"*.awk "$tmp/$name/scripts/"
 
 rm -f "$out/$name.zip"
 ditto -c -k --keepParent "$tmp/$name" "$out/$name.zip"

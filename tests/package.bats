@@ -21,6 +21,8 @@ setup() {
   xattr -wr com.apple.quarantine '0081;0;Safari;' unpacked
   "unpacked/mac-watchdog-$VERSION/scripts/install.sh"
   [ -x "$MW_NOTIFY" ]
+  : >"$FAKE/ps"
+  sh "$MW_HOME/bin/busy.sh"
   [ -e "$FAKE/loaded" ]
   [ "$(wc -l <"$FAKE/shown")" -eq 1 ]
   run -0 xattr -r "$MW_HOME" "$MW_PLIST"

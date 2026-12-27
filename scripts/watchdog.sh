@@ -40,8 +40,9 @@ setting() {
   echo "$value"
 }
 
+# notify TITLE BODY CLICK: CLICK is what a click opens, processes or disk
 notify() {
-  if "$MW_NOTIFY" "$1" "$2" >/dev/null 2>"$tmp/notify-error"; then
+  if "$MW_NOTIFY" "$1" "$2" "$3" >/dev/null 2>"$tmp/notify-error"; then
     log "notified: $1: $2"
   else
     log "error: could not notify: $1: $2 $(head -c 300 "$tmp/notify-error" | tr '\n' ' ')"
@@ -89,14 +90,14 @@ check_processes() {
   wake=$(sysctl -n kern.waketime | sed -n 's/^{ sec = \([0-9]*\),.*/\1/p')
   awk -v now="$now" -v wake="${wake:-0}" -v min_gap="$min_gap" -v max_gap="$max_gap" \
     -v percent="$cpu_percent" -v checks="$cpu_checks" -v repeat="$repeat" -v alerts="$tmp/alerts" \
-    -f "$here/measure.awk" \
+    -f "$here/common.awk" -f "$here/measure.awk" \
     which=1 "$state/processes" which=2 "$MW_HOME/ignore.txt" which=3 "$tmp/ps" >"$tmp/processes"
 
   : >"$tmp/failed"
   while IFS='	' read -r key title body; do
     if [ "$key" = summary ]; then
       log "$title"
-    elif ! notify "$title" "$body"; then
+    elif ! notify "$title" "$body" processes; then
       echo "$key" >>"$tmp/failed"
     fi
   done <"$tmp/alerts"
@@ -118,7 +119,7 @@ check_disk() {
   fi
   reported=$(cat "$state/disk" 2>/dev/null || echo 0)
   if [ $((now - reported)) -ge "$repeat" ] || [ "$reported" -gt "$now" ]; then
-    if notify "The disk is almost full" "$((free / 1000)) GB free, the limit is $disk_min GB"; then
+    if notify "The disk is almost full" "$((free / 1000)) GB free, the limit is $disk_min GB" disk; then
       echo "$now" >"$state/disk"
     fi
   fi

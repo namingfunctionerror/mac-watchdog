@@ -32,14 +32,7 @@ which == 3 && !started {
 }
 
 which == 3 {
-  # PID, five fields of the start time, CPU time, path with spaces
-  split($0, f, " ")
-  key = f[1] "_" f[3] "_" f[4] "_" f[5] "_" f[6]
-  used = seconds(f[7])
-  name = $0
-  sub(/^ *([^ ]+ +)([^ ]+ +)([^ ]+ +)([^ ]+ +)([^ ]+ +)([^ ]+ +)([^ ]+ +)/, "", name)
-  sub(/^.*\//, "", name)
-  gsub(/[[:cntrl:]]/, "", name)
+  parse($0)
   if (name in ignored) next
   name = substr(name, 1, 60)
 
@@ -57,7 +50,7 @@ which == 3 {
       b += elapsed
       if (s >= checks && (r == 0 || r > now || now - r >= repeat)) {
         r = now
-        printf "%s\t%s is using a lot of CPU\t%.0f%% of a core for %s (PID %s)\n", key, name, load, duration(b), f[1] > alerts
+        printf "%s\t%s is using a lot of CPU\t%.0f%% of a core for %s (PID %s)\n", key, name, load, duration(b), pid > alerts
       }
     } else {
       s = b = r = 0
@@ -71,21 +64,4 @@ END {
     printf "summary\tcheck: %d s, busiest %s %.0f%%\n", elapsed, (top_name == "" ? "none" : top_name), top > alerts
   else
     printf "summary\tcheck: interval not counted\n" > alerts
-}
-
-# [days-][hours:]minutes:seconds
-function seconds(text, part, n, i, total, days) {
-  days = 0
-  if (split(text, part, "-") == 2) {
-    days = part[1]
-    text = part[2]
-  }
-  n = split(text, part, ":")
-  for (i = 1; i <= n; i++) total = total * 60 + part[i]
-  return total + days * 86400
-}
-
-function duration(s) {
-  if (s < 90) return "1 minute"
-  return (s < 7200) ? (int(s / 60 + 0.5) " minutes") : (int(s / 3600 + 0.5) " hours")
 }

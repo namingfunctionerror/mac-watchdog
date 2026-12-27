@@ -17,7 +17,7 @@ Needs macOS 13 or later, Apple silicon or Intel. Tested on macOS 27 with Apple s
 2. In Terminal, go to the unpacked folder and start the installation:
 
    ```sh
-   cd ~/Downloads/mac-watchdog-1.0.0
+   cd ~/Downloads/mac-watchdog-1.1.0
    sh scripts/install.sh
    ```
 
@@ -25,13 +25,18 @@ Needs macOS 13 or later, Apple silicon or Intel. Tested on macOS 27 with Apple s
 
 **The release is not notarized by Apple**, because that needs a paid developer account. The installation script therefore removes the download mark from the files it installs, so that macOS starts it without a check. If you would rather not trust a finished build, read the code and build it yourself: `make install` in a clone of this repository, with Xcode or its command line tools.
 
-To check the download, put the `.sha256` file next to the archive and run `shasum -a 256 -c mac-watchdog-1.0.0.zip.sha256`. Safari unpacks a download and moves the archive to the Trash: take it from there.
+To check the download, put the `.sha256` file next to the archive and run `shasum -a 256 -c mac-watchdog-1.1.0.zip.sha256`. Safari unpacks a download and moves the archive to the Trash: take it from there.
 
 To update, install the new version over the old one. Settings stay.
 
 ## Use
 
-There is no window. The scripts are in `~/Library/Application Support/mac-watchdog/bin`:
+Click a notification to see more:
+
+- **A busy process:** a small window with the processes that use the most CPU right now, how long they have been busy and how long they have been running. It opens only when you click.
+- **A full disk:** System Settings > General > Storage.
+
+The scripts are in `~/Library/Application Support/mac-watchdog/bin`:
 
 ```sh
 cd ~/Library/Application\ Support/mac-watchdog/bin

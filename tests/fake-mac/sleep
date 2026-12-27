@@ -2,3 +2,5 @@
 # Tests do not wait.
 set -eu
 echo "$*" >>"$FAKE/sleep"
+# The process list after the wait, for a script that measures twice.
+[ ! -e "$FAKE/ps-later" ] || mv "$FAKE/ps-later" "$FAKE/ps"

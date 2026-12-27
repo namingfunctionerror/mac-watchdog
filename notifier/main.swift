@@ -1,6 +1,8 @@
-// "Mac Watchdog" TITLE BODY: shows one notification.
+// "Mac Watchdog" TITLE BODY CLICK: shows one notification. CLICK is what a click on it opens:
+// "processes" (the window) or "disk" (the storage settings).
 // "Mac Watchdog" --check: runs one check. The LaunchAgent starts this and not the shell,
 // so that macOS lists Mac Watchdog among the background items.
+// Without arguments: started by a click on a notification, or by the user.
 // Exit code 0: handed to macOS. 1: not allowed, failed or no answer in time.
 import AppKit
 import UserNotifications
@@ -11,18 +13,31 @@ func finish(_ error: String?) -> Never {
 }
 
 final class Delegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDelegate {
-  func applicationDidFinishLaunching(_: Notification) {
-    let arguments = CommandLine.arguments
-    // A click on a notification starts the app without a text: nothing to do.
-    guard arguments.count == 3 else { finish(nil) }
+  private let arguments = CommandLine.arguments
+  private var sends: Bool { arguments.count == 4 }
+  private var clicked = false
+  private lazy var window = ProcessWindow()
 
+  func applicationDidFinishLaunching(_: Notification) {
+    UNUserNotificationCenter.current().delegate = self
+    if sends {
+      send()
+    } else {
+      // macOS reports the click right after the start. No click: the user opened the app.
+      DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+        if !self.clicked { self.window.show() }
+      }
+    }
+  }
+
+  private func send() {
     let center = UNUserNotificationCenter.current()
-    center.delegate = self
     center.requestAuthorization(options: [.alert, .sound]) { allowed, error in
       guard allowed else { finish(error?.localizedDescription ?? "notifications are not allowed") }
       let content = UNMutableNotificationContent()
-      content.title = arguments[1]
-      content.body = arguments[2]
+      content.title = self.arguments[1]
+      content.body = self.arguments[2]
+      content.userInfo = ["click": self.arguments[3]]
       content.sound = .default
       let request = UNNotificationRequest(
         identifier: UUID().uuidString, content: content, trigger: nil)
@@ -36,11 +51,45 @@ final class Delegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterD
     DispatchQueue.main.asyncAfter(deadline: .now() + 300) { finish("no answer from macOS") }
   }
 
+  func applicationShouldHandleReopen(_: NSApplication, hasVisibleWindows _: Bool) -> Bool {
+    if !sends { window.show() }
+    return false
+  }
+
+  func applicationShouldTerminateAfterLastWindowClosed(_: NSApplication) -> Bool { !sends }
+
   func userNotificationCenter(
     _: UNUserNotificationCenter, willPresent _: UNNotification,
     withCompletionHandler show: @escaping (UNNotificationPresentationOptions) -> Void
   ) {
     show([.banner, .list, .sound])
+  }
+
+  func userNotificationCenter(
+    _: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+    withCompletionHandler done: @escaping () -> Void
+  ) {
+    let click = response.notification.request.content.userInfo["click"] as? String
+    DispatchQueue.main.async {
+      self.clicked = true
+      if click == "disk" {
+        NSWorkspace.shared.open(
+          URL(string: "x-apple.systempreferences:com.apple.settings.Storage")!)
+        if !self.sends && !self.window.isVisible {
+          DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+            if !self.window.isVisible { finish(nil) }
+          }
+        }
+      } else if self.sends {
+        // This process ends in a moment and the check waits for it: open the window in another.
+        let configuration = NSWorkspace.OpenConfiguration()
+        configuration.createsNewApplicationInstance = true
+        NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: configuration)
+      } else {
+        self.window.show()
+      }
+      done()
+    }
   }
 }
 

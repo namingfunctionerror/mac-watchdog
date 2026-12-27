@@ -21,7 +21,7 @@ else
   "$here/build-notifier.sh" "$new/app"
 fi
 mkdir "$new/bin"
-cp "$here/paths.sh" "$here/watchdog.sh" "$here/measure.awk" "$here/status.sh" "$here/uninstall.sh" "$new/bin/"
+cp "$here/paths.sh" "$here/watchdog.sh" "$here/busy.sh" "$here/"*.awk "$here/status.sh" "$here/uninstall.sh" "$new/bin/"
 cp "$here/../config/agent.plist" "$here/../config/settings.env" "$here/../config/ignore.txt" "$new/"
 plutil -insert ProgramArguments.0 -string "$MW_NOTIFY" "$new/agent.plist"
 # Files of a downloaded archive carry a mark that keeps macOS from running them (ADR 0004).
@@ -53,6 +53,6 @@ done
 echo "Installed. A check runs every 10 minutes."
 
 echo "Showing a test notification. If macOS asks, allow notifications."
-if ! "$MW_NOTIFY" "Mac Watchdog is running" "This is how it reports a busy process or a full disk"; then
+if ! "$MW_NOTIFY" "Mac Watchdog is running" "This is how it reports a busy process or a full disk" processes; then
   echo "The notification was not shown. Allow it in System Settings > Notifications > Mac Watchdog and run this again."
 fi

@@ -23,6 +23,7 @@ setup_installed() {
 #!/bin/sh
 [ ! -e "$FAKE/notify-fails" ] || exit 1
 printf '%s|%s\n' "$1" "$2" >>"$FAKE/shown"
+echo "${3:-}" >>"$FAKE/click"
 EOF
   chmod +x "$MW_NOTIFY"
   : >"$FAKE/shown"
