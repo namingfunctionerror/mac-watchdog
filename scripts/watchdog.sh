@@ -11,11 +11,19 @@ state="$MW_HOME/state"
 log="$MW_LOGS/watchdog.log"
 mkdir -p "$state" "$MW_LOGS"
 tmp=$(mktemp -d "$state/tmp.XXXXXX")
-trap 'rm -rf "$tmp"' EXIT
+exec 2>"$tmp/stderr"
+trap 'finish $?' EXIT
 trap 'exit 1' HUP INT TERM
 
 log() {
   printf '%s %s\n' "$(date '+%Y-%m-%dT%H:%M:%S%z')" "$1" >>"$log"
+}
+
+finish() {
+  if [ "$1" -ne 0 ]; then
+    log "error: the check broke off with code $1: $(head -c 500 "$tmp/stderr" | tr '\n' ' ')"
+  fi
+  rm -rf "$tmp"
 }
 
 # setting NAME DEFAULT: a whole number from the settings file
@@ -97,6 +105,10 @@ check_processes() {
 
 check_disk() {
   free=$(df -k /System/Volumes/Data | awk 'NR == 2 { printf "%d", $4 * 1024 / 1000000 }')
+  if [ -z "$free" ]; then
+    log "error: could not read the free disk space"
+    return 0
+  fi
   if [ "$free" -ge $((disk_min * 1000)) ]; then
     rm -f "$state/disk"
     return 0

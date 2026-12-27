@@ -202,3 +202,24 @@ setup() {
   tail -1 "$LOG" | grep -q ' check'
   [ -e "$LOG.1" ]
 }
+
+@test "an unreadable disk size is an error, not a warning about space" {
+  touch "$FAKE/df-fails"
+  check
+  [ "$(shown)" -eq 0 ]
+  grep -q 'error.*disk' "$LOG"
+}
+
+@test "a check that breaks off is logged" {
+  cp -R "$ROOT/scripts" "$BATS_TEST_TMPDIR/broken"
+  rm "$BATS_TEST_TMPDIR/broken/measure.awk"
+  after 600
+  run -2 sh "$BATS_TEST_TMPDIR/broken/watchdog.sh"
+  grep -q 'error: the check broke off.*measure.awk' "$LOG"
+  [ -z "$(find "$MW_HOME/state" -name 'tmp.*')" ]
+}
+
+@test "nothing in the program can end a process or use the network" {
+  run -1 grep -nEw 'kill|killall|pkill|sudo|curl|nc|ssh' "$ROOT"/scripts/watchdog.sh "$ROOT"/scripts/measure.awk
+  run -1 grep -nE 'kill\(|terminate\(|URLSession' "$ROOT"/notifier/notify.swift
+}

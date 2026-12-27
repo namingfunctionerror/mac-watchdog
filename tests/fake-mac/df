@@ -1,3 +1,4 @@
 #!/bin/sh
+[ ! -e "$FAKE/df-fails" ] || exit 1
 echo "Filesystem 1024-blocks Used Available Capacity Mounted on"
 echo "/dev/disk3s5 239362496 1 $(cat "$FAKE/free_kb") 1% /System/Volumes/Data"

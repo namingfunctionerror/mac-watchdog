@@ -14,6 +14,8 @@ make uninstall  # remove everything, including settings and logs
 
 macOS asks once whether Mac Watchdog may show notifications: allow it.
 
+The installed copy does not need this folder. Without it, use `status.sh` and `uninstall.sh` in `~/Library/Application Support/mac-watchdog/bin/`.
+
 Settings are in `~/Library/Application Support/mac-watchdog/`: thresholds in `settings.env`, processes to ignore in `ignore.txt`, one name per line. A change works from the next check, no new installation needed. Logs are in `~/Library/Logs/mac-watchdog/`, at most 100 MB together.
 
 ## Develop
