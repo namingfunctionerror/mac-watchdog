@@ -114,7 +114,7 @@ struct ProcessView: View {
       }
       .padding(12)
     }
-    .frame(minWidth: 560, minHeight: 240)
+    .frame(minWidth: 600, minHeight: 240)
   }
 }
 
