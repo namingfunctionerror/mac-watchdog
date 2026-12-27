@@ -18,12 +18,22 @@ setup() {
 @test "the archive installs without a compiler and without the mark of a download" {
   touch "$FAKE/swiftc-fails"
   ditto -x -k "mac-watchdog-$VERSION.zip" unpacked
-  xattr -w com.apple.quarantine '0081;0;Safari;' "unpacked/mac-watchdog-$VERSION/app/Mac Watchdog.app"
+  xattr -wr com.apple.quarantine '0081;0;Safari;' unpacked
   "unpacked/mac-watchdog-$VERSION/scripts/install.sh"
   [ -x "$MW_NOTIFY" ]
   [ -e "$FAKE/loaded" ]
   [ "$(wc -l <"$FAKE/shown")" -eq 1 ]
-  run ! xattr -p com.apple.quarantine "$MW_APP"
+  run -0 xattr -r "$MW_HOME" "$MW_PLIST"
+  run ! grep -F com.apple.quarantine <<<"$output"
+}
+
+@test "a release is not signed with a personal certificate" {
+  grep -q -- '--sign - ' "$FAKE/codesign"
+  run ! grep -q -- '--sign PERSONAL' "$FAKE/codesign"
+}
+
+@test "the README installs the current version" {
+  grep -qF "cd ~/Downloads/mac-watchdog-$VERSION" "$ROOT/README.md"
 }
 
 @test "the archive has only what a user needs" {

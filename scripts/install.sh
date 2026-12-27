@@ -16,15 +16,16 @@ trap 'exit 1' HUP INT TERM
 if [ -d "$here/../app/Mac Watchdog.app" ]; then
   # A release archive brings the app along (ADR 0004).
   cp -R "$here/../app/Mac Watchdog.app" "$new/app"
-  xattr -dr com.apple.quarantine "$new/app" 2>/dev/null || true
 else
   echo "Building the notifier..."
   "$here/build-notifier.sh" "$new/app"
 fi
 mkdir "$new/bin"
 cp "$here/paths.sh" "$here/watchdog.sh" "$here/measure.awk" "$here/status.sh" "$here/uninstall.sh" "$new/bin/"
-cp "$here/../config/agent.plist" "$new/agent.plist"
+cp "$here/../config/agent.plist" "$here/../config/settings.env" "$here/../config/ignore.txt" "$new/"
 plutil -insert ProgramArguments.0 -string "$MW_NOTIFY" "$new/agent.plist"
+# Files of a downloaded archive carry a mark that keeps macOS from running them (ADR 0004).
+xattr -dr com.apple.quarantine "$new" 2>/dev/null || true
 
 if launchctl print "$domain/$MW_LABEL" >/dev/null 2>&1; then
   # Its exit code says little; whether the new agent starts is checked below.
@@ -36,7 +37,7 @@ mv "$new/app" "$MW_APP"
 "$MW_LSREGISTER" -f "$MW_APP"
 mv "$new/agent.plist" "$MW_PLIST"
 for file in settings.env ignore.txt; do
-  [ -e "$MW_HOME/$file" ] || cp "$here/../config/$file" "$MW_HOME/$file"
+  [ -e "$MW_HOME/$file" ] || mv "$new/$file" "$MW_HOME/$file"
 done
 
 # After bootout macOS may need a moment before it accepts the agent again.

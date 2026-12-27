@@ -17,15 +17,15 @@ Needs macOS 13 or later, Apple silicon or Intel. Tested on macOS 27 with Apple s
 2. In Terminal, go to the unpacked folder and start the installation:
 
    ```sh
-   cd ~/Downloads/mac-watchdog-*/
+   cd ~/Downloads/mac-watchdog-1.0.0
    sh scripts/install.sh
    ```
 
 3. macOS asks whether Mac Watchdog may show notifications: allow it. A test notification appears. After that you can delete the downloaded folder.
 
-**The release is not notarized by Apple**, because that needs a paid developer account. The installation script therefore removes the download mark from the app, so that macOS starts it without a check. If you would rather not trust a finished build, read the code and build it yourself: `make install` in a clone of this repository, with Xcode or its command line tools.
+**The release is not notarized by Apple**, because that needs a paid developer account. The installation script therefore removes the download mark from the files it installs, so that macOS starts it without a check. If you would rather not trust a finished build, read the code and build it yourself: `make install` in a clone of this repository, with Xcode or its command line tools.
 
-To check the download, put the `.sha256` file next to the archive and run `shasum -a 256 -c mac-watchdog-*.zip.sha256`.
+To check the download, put the `.sha256` file next to the archive and run `shasum -a 256 -c mac-watchdog-1.0.0.zip.sha256`. Safari unpacks a download and moves the archive to the Trash: take it from there.
 
 To update, install the new version over the old one. Settings stay.
 
@@ -54,7 +54,7 @@ In `~/Library/Application Support/mac-watchdog/`. A change works from the next c
 | `MAX_GAP_MINUTES` | 20 | Skip an interval between checks that is longer |
 | `LOG_MAX_MB` | 100 | Limit for all log files together |
 
-`ignore.txt` has the processes that are never reported, one name per line, as Activity Monitor or the notification shows them. Long builds or video exports are good candidates.
+`ignore.txt` has the processes that are never reported, one name per line, exactly as the notification shows them. If a name is longer than 60 characters, the notification cuts it: use the full file name of the program. Long builds or video exports are good candidates.
 
 Logs are in `~/Library/Logs/mac-watchdog/`. They stay on your Mac and contain process names.
 
@@ -69,7 +69,7 @@ make install   # build and install on this Mac
 make package   # release archive in build/
 ```
 
-To release, raise the version in `notifier/Info.plist` and push a tag `v<version>`.
+To release, raise the version in `notifier/Info.plist` and in the installation steps above, and push a tag `v<version>`.
 
 - [Requirements](docs/requirements.md)
 - [Decisions](docs/decisions/)

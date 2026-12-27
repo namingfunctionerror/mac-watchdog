@@ -18,5 +18,6 @@ done
 lipo -create "$parts/arm64" "$parts/x86_64" -output "$app/Contents/MacOS/Mac Watchdog"
 
 # With this certificate macOS keeps the permission between builds (ADR 0003).
-identity=$(security find-identity -v -p codesigning | awk '/Apple Development/ { print $2; exit }')
+# It contains the name of its owner, so a release is signed without it: MW_SIGN=-
+identity=${MW_SIGN:-$(security find-identity -v -p codesigning | awk '/Apple Development/ { print $2; exit }')}
 codesign --force --sign "${identity:--}" "$app"
